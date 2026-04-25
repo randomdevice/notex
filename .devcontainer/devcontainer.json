@@ -1,0 +1,32 @@
+{
+  "name": "Notex Dev Env",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {},
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/python:1": {},
+    "ghcr.io/duduribeiro/devcontainer-features/neovim:1": {
+      "version": "stable" 
+    }
+  },
+  "mounts": [
+    // 1. Create a persistent volume for the WHOLE nvim config folder in the container
+    "source=notex-nvim-config,target=/home/vscode/.config/nvim,type=volume",
+    // 2. Over-mount your host's logic as READ-ONLY
+    "source=${localEnv:HOME}/.config/nvim/init.lua,target=/home/vscode/.config/nvim/init.lua,type=bind,readonly,Z",
+    "source=${localEnv:HOME}/.config/nvim/lua,target=/home/vscode/.config/nvim/lua,type=bind,readonly,Z",
+    // 3. Isolate the data/state/cache so plugins stay in the container
+    // "source=notex-nvim-data,target=/home/vscode/.local/share/nvim,type=volume,U",
+    // "source=notex-nvim-state,target=/home/vscode/.local/state/nvim,type=volume,U",
+    // "source=notex-nvim-cache,target=/home/vscode/.cache/nvim,type=volume,U",
+    // 4. Volume mount for python packages
+    "source=notex-venv,target=/home/vscode/venv,type=volume"
+  ],
+  "runArgs": ["--userns=keep-id"],
+  "containerUser": "vscode",
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "python3 -m venv /home/vscode/venv && /home/vscode/venv/bin/pip install spacy && /home/vscode/venv/bin/python -m spacy download en_core_web_md"
+}

@@ -1,0 +1,47 @@
+# --- General ---
+.DS_Store
+.env*
+*.log
+*.pem
+dist/
+tmp/
+
+# --- DevContainer & Podman ---
+.devcontainer/devcontainer-lock.json
+
+# --- Rust (Backend) ---
+backend/target/
+target/
+
+# --- Next.js / Node (Frontend) ---
+**/node_modules/
+**/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.pnp*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# --- Python (Extraction) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# --- Neovim / Editor ---
+.netrwhist
+undo/
+.shada
+*.swp
+*.swo
+
+# --- Testing ---
+coverage/

@@ -1,0 +1,51 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/rust:1-1-bookworm
+    # build:
+    #   context: .
+    #   dockerfile: .devcontainer/Dockerfile # can point to custom dockerfile
+    userns_mode: "keep-id"
+    volumes:
+      - ..:/workspaces/${localWorkspaceFolderBasename}:Z
+    # Overrides the default command so the container stays alive for Neovim/Dev use
+    command: /bin/sh -c "while sleep 1000; do :; done"
+    networks:
+      - graph-network
+    ports:
+      - "3000:3000" # Frontend (Next.js)
+      - "8080:8080" # Backend (Rust Axum)
+      - "50051:50051" # gRPC/Extraction Service (if needed)
+    environment:
+      - DATABASE_URL=postgres://user:pass@db:5432/graphlearner
+      - EXTRACTION_URL=http://extraction:8000
+
+  extraction:
+    image: docker.io/library/python:3.11-slim
+    volumes:
+      - ./extraction:/app:Z
+    working_dir: /app
+    command: >
+      sh -c "pip install spacy flask && 
+             python -m spacy download en_core_web_md && 
+             python app.py"
+    networks:
+      - graph-network
+
+  # Optional: Adding a DB for concept persistence & vector search later
+  db:
+    image: docker.io/library/postgres:15
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=notex
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:Z
+    networks:
+      - graph-network
+
+networks:
+  graph-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
